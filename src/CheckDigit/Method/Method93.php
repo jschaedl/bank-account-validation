@@ -16,7 +16,7 @@ use BankAccount\Validation\BankCode;
 use BankAccount\Validation\CheckDigit\CheckDigitMethod;
 use BankAccount\Validation\CheckDigit\CheckResult;
 use BankAccount\Validation\CheckDigit\Modulus11;
-use BankAccount\Validation\CheckDigit\Modulus7;
+use BankAccount\Validation\CheckDigit\ModulusN;
 use BankAccount\Validation\CheckDigit\Variants;
 
 /**
@@ -32,7 +32,7 @@ final class Method93 implements CheckDigitMethod
 
         return (new Variants(
             new Modulus11([2, 3, 4, 5, 6], from: $from, to: $to, checkDigitPosition: $checkDigitPosition),
-            new Modulus7([2, 3, 4, 5, 6], $from, $to, $checkDigitPosition),
+            new ModulusN(7, [2, 3, 4, 5, 6], $from, $to, $checkDigitPosition),
         ))->check($accountNumber, $bankCode);
     }
 }

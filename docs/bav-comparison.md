@@ -47,3 +47,29 @@ The document is not explicit here. This library's current behaviour is listed fi
 | 25 | 7 | 10-digit numbers: the first position is ignored | 10-digit numbers: the weights continue with 2 for the first position | The document describes 9-digit account numbers only. Both readings go beyond it; treating 10-digit numbers as invalid would be a third option. |
 
 These are candidates for a question to the Bundesbank.
+
+## Methods no bank code uses (M3)
+
+The 47 methods added in M3 are not used by any bank code, so they were compared by giving 47 bank codes in a copy of
+the file one of these methods each: 188,000 pairs, 4,000 per method. The Bundesbank test numbers of these methods were
+also run through Bav.
+
+- 32 methods agree on every pair.
+- Bav has no class for 14, 70, 72 and E2. 14, 70 and 72 have no Bundesbank test numbers either; they were checked
+  against a separate implementation written for this purpose (80,000 numbers, no differences). E2 passes all
+  Bundesbank test numbers.
+- **Bav is outdated, confirmed by the Bundesbank test numbers**, which Bav fails:
+  - 45 (prefix 48 added in 2018) and 66 (no check for a 9 in position 2, 2014).
+  - 84: Bav behaves exactly like the version before June 2013 (no method C, exception only for 99 in positions 3 and
+    4) on all 4,000 pairs.
+  - 87 (method D, 2015) and 90 (method G, 2014): without these methods, this library agrees with Bav on every pair.
+  - C6 (constants for first digits 4 and 8) and D1 (constant for first digit 7).
+- **Bav contradicts the document:**
+  - 97: remainder 10 gives the check digit 0 according to the document; Bav rejects these numbers (31 pairs).
+  - E1: the document defines E1 for 9-digit account numbers; Bav accepts some 10-digit numbers (49 pairs).
+- **Open interpretations already listed above:**
+  - 89: 1- to 6-digit and 10-digit numbers "contain no check digit" (not checkable here, invalid in Bav), as in 68 and 78.
+  - C1 variant 1 uses method 17 and shows the same base number 000000 difference.
+- Method B4 lists the weights 2 to 10 but says to calculate "according to method 02", which uses 2 to 9, 2. This
+  library uses the listed weights. The Bundesbank test numbers do not distinguish the two readings (position 1 is 0 in
+  all of them), and Bav agrees with the listed weights on all 4,000 pairs.

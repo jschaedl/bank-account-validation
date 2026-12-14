@@ -1,10 +1,9 @@
 # Plan: bank-account-validation
 
-Status: 14 Dec 2026. M0, M1 and M2 done (all 89 methods in use supported, 97 methods in total). M4 next, then M3.
+Status: 14 Dec 2026. M0 to M4 done: all 144 methods of the Bundesbank document are implemented and compared with Bav
+(see [bav-comparison.md](bav-comparison.md)). M5 next.
 
-M4 comes before M3: the comparison with Bav checks the methods real bank codes use, which matters more than the 47
-methods no bank code uses today. M3 still has to be done before 1.0.0, because the Bundesbank can assign an unused
-method to a bank code in any quarterly file.
+M4 was done before M3: the comparison with Bav checks the methods real bank codes use first.
 
 ## Goal and scope
 

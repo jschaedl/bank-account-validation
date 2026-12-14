@@ -17,7 +17,7 @@ use BankAccount\Validation\CheckDigit\CheckDigitMethod;
 use BankAccount\Validation\CheckDigit\CheckResult;
 use BankAccount\Validation\CheckDigit\Modulus10;
 use BankAccount\Validation\CheckDigit\Modulus11;
-use BankAccount\Validation\CheckDigit\Modulus7;
+use BankAccount\Validation\CheckDigit\ModulusN;
 use BankAccount\Validation\CheckDigit\ProductTransform;
 use BankAccount\Validation\CheckDigit\Variants;
 
@@ -33,7 +33,7 @@ use BankAccount\Validation\CheckDigit\Variants;
 final class Method51 implements CheckDigitMethod
 {
     private readonly Variants $methodsAToC;
-    private readonly Modulus7 $methodD;
+    private readonly ModulusN $methodD;
     private readonly Variants $exception;
 
     public function __construct()
@@ -43,7 +43,7 @@ final class Method51 implements CheckDigitMethod
             new Modulus11([2, 3, 4, 5, 6], from: 5),
             new Modulus10([2, 1], ProductTransform::CrossSum, from: 4),
         );
-        $this->methodD = new Modulus7([2, 3, 4, 5, 6], from: 5);
+        $this->methodD = new ModulusN(7, [2, 3, 4, 5, 6], from: 5);
         $this->exception = self::exception();
     }
 

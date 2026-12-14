@@ -33,4 +33,7 @@ enum RemainderOne
      * is 0, as in method 06 which method 16 refers to.
      */
     case RepeatedDigitOrCheckDigitZero;
+
+    /** The account number is correct only if the check digit equals the digit before it (method 23). */
+    case RepeatedDigit;
 }
