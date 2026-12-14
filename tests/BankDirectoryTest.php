@@ -47,15 +47,15 @@ final class BankDirectoryTest extends TestCase
 
     public function test_it_finds_banks(): void
     {
-        self::assertSame('Testbank Nord', $this->directory->find('12030000')?->name());
-        self::assertSame('Testbank Nord', $this->directory->find('120 300 00')?->name());
-        self::assertSame('Testbank Nord', $this->directory->find(BankCode::fromString('12030000'))?->name());
+        self::assertSame('Testbank Nord', $this->directory->find('12030000')?->mainOffice->name);
+        self::assertSame('Testbank Nord', $this->directory->find('120 300 00')?->mainOffice->name);
+        self::assertSame('Testbank Nord', $this->directory->find(BankCode::fromString('12030000'))?->mainOffice->name);
         self::assertNull($this->directory->find('99999999'));
     }
 
     public function test_it_gets_banks(): void
     {
-        self::assertSame('Prüfbank Süd', $this->directory->get('45060000')->name());
+        self::assertSame('Prüfbank Süd', $this->directory->get('45060000')->mainOffice->name);
     }
 
     public function test_get_throws_for_unknown_bank_codes(): void
