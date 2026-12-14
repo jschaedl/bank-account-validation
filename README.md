@@ -49,6 +49,30 @@ $directory->has('10010010');               // true
 $directory->findByBic('PBNKDEFF');         // all banks with this BIC
 ```
 
+## Validating account numbers
+
+```php
+use BankAccount\Validation\BankAccountValidator;
+use BankAccount\Validation\Violation;
+
+$validator = new BankAccountValidator($directory);
+
+$validator->isValid('100 100 10', '12 3456 78');   // bool
+
+$result = $validator->validate('10010010', '1234567');
+$result->isValid();                                // false
+$result->violations;                               // [Violation::InvalidCheckDigit]
+$result->checkResult;                              // CheckResult::Invalid
+$result->bank;                                     // the Bank, if the bank code is known
+```
+
+Possible violations: `InvalidBankCode`, `UnknownBankCode`, `InvalidAccountNumber`, `InvalidCheckDigit` and, while not all
+Bundesbank methods are implemented yet, `UnsupportedCheckDigitMethod`.
+
+Some methods do not check certain account numbers, e.g. method 09 or the number ranges excluded by method 95. The
+Bundesbank says to treat them as correct, so they are valid, with `$result->checkResult` set to
+`CheckResult::NotCheckable`.
+
 ## Development
 
 ```sh
