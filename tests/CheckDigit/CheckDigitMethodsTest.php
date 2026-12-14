@@ -497,8 +497,8 @@ final class CheckDigitMethodsTest extends TestCase
         yield '31 computed 0054263434' => ['31', '0054263434', CheckResult::Invalid];
         yield '41 computed 0393187587' => ['41', '0393187587', CheckResult::Invalid];
         yield '50 computed 0621179860' => ['50', '0621179860', CheckResult::Invalid];
-        yield '53 computed 0003297087 BLZ 16052072' => ['53', '0003297087', CheckResult::Valid, '16052072'];
-        yield '53 computed 0000618412 BLZ 16052072' => ['53', '0000618412', CheckResult::Valid, '16052072'];
+        yield '53 rejects 7 digits' => ['53', '0003297087', CheckResult::Invalid, '16052072'];
+        yield '53 rejects 6 digits' => ['53', '0000618412', CheckResult::Invalid, '16052072'];
         yield '53 computed 0039710169 BLZ 16052072' => ['53', '0039710169', CheckResult::Invalid, '16052072'];
         yield '61 computed 0041093586' => ['61', '0041093586', CheckResult::Valid];
         yield '61 computed 0173440937' => ['61', '0173440937', CheckResult::Valid];
@@ -558,6 +558,7 @@ final class CheckDigitMethodsTest extends TestCase
         yield '71 remainder 1 gives check digit 1' => ['71', '7594505051', CheckResult::Valid];
         yield 'A5 10 digits starting with 9 skip variant 2' => ['A5', '9858842996', CheckResult::Invalid];
         yield '52 rejects 9 digits' => ['52', '0123456789', CheckResult::Invalid, '13051172'];
+        yield '52 rejects 7 digits' => ['52', '1000012', CheckResult::Invalid, '13051172'];
         yield '52 uses method 20 for 10 digits starting with 9' => ['52', '9311567318', CheckResult::Valid, '13051172'];
         yield 'C0 uses only method 20 without two leading zeros' => ['C0', '0185747833', CheckResult::Valid, '13051172'];
         yield 'B6 uses method 20 for 02691' => ['B6', '0269179879', CheckResult::Valid];

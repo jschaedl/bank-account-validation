@@ -24,7 +24,9 @@ use BankAccount\Validation\CheckDigit\Modulus11;
  * 11. (This is the same as the document's description: the check digit is the multiple of its weight that, added to
  * the remainder of the other products, gives the remainder 10.).
  *
- * 10-digit account numbers starting with 9 are checked with method 20 instead.
+ * 10-digit account numbers starting with 9 are checked with method 20 instead. Other account numbers must have
+ * exactly 8 digits (method 52) or 9 digits (method 53); the document defines the methods only for these lengths, and
+ * in a shorter number the positions of the check digit would only be padding zeros.
  */
 final class EserMethod implements CheckDigitMethod
 {
@@ -60,7 +62,7 @@ final class EserMethod implements CheckDigitMethod
             return (new Modulus11([2, 3, 4, 5, 6, 7, 8, 9, 3]))->check($accountNumber, $bankCode);
         }
 
-        if ($accountNumber->significantLength() > $this->accountNumberLength) {
+        if ($accountNumber->significantLength() !== $this->accountNumberLength) {
             return CheckResult::Invalid;
         }
 
