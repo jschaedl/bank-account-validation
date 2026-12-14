@@ -95,16 +95,7 @@ final class BundesbankFileTest extends TestCase
 
         ksort($unsupported);
 
-        // Until milestone M2 is complete, report the missing methods instead of failing.
-        if ([] !== $unsupported) {
-            self::markTestIncomplete(sprintf(
-                '%d methods in use are not supported yet (method: bank codes): %s',
-                \count($unsupported),
-                implode(', ', array_map(static fn (string $code, int $count): string => "{$code}: {$count}", array_keys($unsupported), $unsupported)),
-            ));
-        }
-
-        $this->addToAssertionCount(1);
+        self::assertSame([], $unsupported, 'Check-digit methods used in the file are not supported (method => bank codes).');
     }
 
     private static function data(): BankData

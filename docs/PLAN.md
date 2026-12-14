@@ -1,6 +1,10 @@
 # Plan: bank-account-validation
 
-Status: 14 Dec 2026. M0 and M1 done, M2 in progress (67 of 89 methods in use supported, 98.5% of bank codes).
+Status: 14 Dec 2026. M0, M1 and M2 done (all 89 methods in use supported, 97 methods in total). M4 next, then M3.
+
+M4 comes before M3: the comparison with Bav checks the methods real bank codes use, which matters more than the 47
+methods no bank code uses today. M3 still has to be done before 1.0.0, because the Bundesbank can assign an unused
+method to a bank code in any quarterly file.
 
 ## Goal and scope
 
@@ -26,8 +30,6 @@ later.
 - Bank code file (Bankleitzahlendatei), published quarterly as TXT, CSV and XML,
   <https://www.bundesbank.de/de/aufgaben/unbarer-zahlungsverkehr/serviceangebot/bankleitzahlen/download-bankleitzahlen-602592>.
   Development uses the public download. The current file is valid from 7 Dec 2026 to 7 Mar 2027.
-  The public TXT file is the "BLZ" variant (168 characters per line) without IBAN rules; the "BLZ2" variant with IBAN
-  rules (174 characters) is needed for M7.
   The public TXT file is the "BLZ" variant (168 characters per line) without IBAN rules; the "BLZ2" variant with IBAN
   rules (174 characters) is needed for M7.
 
@@ -65,7 +67,7 @@ Follows the conventions of `iban-validation`:
 | M0 | Repository skeleton: PHP 8.2–8.6, phive tools (PHPStan, PHP-CS-Fixer, PHPUnit 11), CI matrix, Makefile, `.gitattributes`, README, this plan | CI green |
 | M1 | Bank data: parser for the fixed-width BLZ/BLZ2 format, generator, loader, lookup API | All rows of the 7 Dec 2026 file load; field-format checks pass |
 | M2 | Base algorithms and the 89 methods currently in use, most-used first (00, 88, 63, 06, 09, 32 …) | Each method passes the Bundesbank test account numbers |
-| M3 | All remaining methods, including E2, E3, E4 and those changed since 2014 | Every method in the Bundesbank document is covered |
+| M3 | All remaining methods, including E2 and the unused methods changed since 2014 (45, 66, 87, 90) | Every method in the Bundesbank document is covered |
 | M4 | Black-box comparison with Bav using generated account numbers for every bank code | Every difference is explained by a method changed since 2014 |
 | M5 | Documentation, CHANGELOG, release 1.0.0 | Published on Packagist |
 | M6 | Quarterly update automation: a GitHub Action checks the Bundesbank page for a new file and opens a PR with regenerated data | First real update arrives as a PR (next file expected Feb 2027) |
