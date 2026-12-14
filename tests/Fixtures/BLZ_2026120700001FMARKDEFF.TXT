@@ -1,0 +1,6 @@
+120300001Testbank Nord                                             10115Berlin                             Testbank Berlin            12345TESTDEBBXXX00000001U000000000
+120300002Testbank Nord                                             14467Potsdam                            Testbank Potsdam                           00000002U000000000
+120300002Testbank Nord                                             18528Bergen auf Rügen                   Testbank Rügen                             00000003D145060000
+450600001Prüfbank Süd                                              80331München                            Prüfbank München                PRUFDEMMXXXE4000004M000000000
+700800001Altbank West                                              50667Köln                               Altbank Köln                    ALTBDEKK   09000005U145060000
+800900001Clearingstelle Ost                                        04109Leipzig                            Clearing Leipzig                           A2000006A000000000

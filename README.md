@@ -9,11 +9,48 @@ looking up bank data by bank code (Bankleitzahl).
 
 PHP 8.2 to 8.6.
 
+## Bank data
+
+The library does not ship the Bundesbank data yet. Download the bank code file (TXT) from the
+[Deutsche Bundesbank](https://www.bundesbank.de/de/aufgaben/unbarer-zahlungsverkehr/serviceangebot/bankleitzahlen/download-bankleitzahlen-602592)
+and either load it directly or convert it into a PHP file once per release, which loads faster with OPcache:
+
+```sh
+vendor/bin/bank-data-generate --valid-until=2027-03-07 path/to/blz.txt > var/bank_data.php
+```
+
+`--valid-from` is read from Bundesbank file names like `BLZ2_2026120700001FMARKDEFF.TXT`; pass it explicitly for other
+file names. Both the "BLZ" variant and the "BLZ2" variant with IBAN rules are supported.
+
+## Usage
+
+```php
+use BankAccount\Validation\BankDirectory;
+use BankAccount\Validation\Loader\PhpBankDataLoader;
+
+$directory = new BankDirectory(new PhpBankDataLoader('var/bank_data.php'));
+// or: new BankDirectory(new BundesbankFileLoader('path/to/blz.txt'));
+
+$bank = $directory->get('100 100 10');     // throws UnknownBankCodeException if the bank code does not exist
+
+$bank->name();                             // "Postbank Ndl der Deutsche Bank"
+$bank->bic();                              // "PBNKDEFFXXX"
+$bank->checkDigitMethod;                   // "24"
+$bank->isMarkedForDeletion();              // false
+$bank->mainOffice->city;                   // "Berlin"
+$bank->branches;                           // list of Office objects
+
+$directory->find('99999999');              // null
+$directory->has('10010010');               // true
+$directory->findByBic('PBNKDEFF');         // all banks with this BIC
+```
+
 ## Development
 
 ```sh
 make it        # install tools and run all checks
 make tests     # run the test suite
+make tests-bundesbank  # download the current Bundesbank file and check that it loads
 make analyze   # run PHPStan
 make cs-fix    # fix the coding style
 ```

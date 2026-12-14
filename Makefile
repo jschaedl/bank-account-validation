@@ -4,6 +4,7 @@ PHIVE_BIN := phive
 PHP_CS_FIXER_BIN := ./tools/php-cs-fixer
 PHPSTAN_BIN	:= ./tools/phpstan
 PHPUNIT_BIN	:= ./tools/phpunit
+BUNDESBANK_PAGE := https://www.bundesbank.de/de/aufgaben/unbarer-zahlungsverkehr/serviceangebot/bankleitzahlen/download-bankleitzahlen-602592
 
 
 .PHONY: it
@@ -24,6 +25,12 @@ vendor: composer.json $(wildcard composer.lock)
 .PHONY: tests
 tests: tools vendor
 	$(PHPUNIT_BIN) -c .
+
+.PHONY: tests-bundesbank
+tests-bundesbank: vendor
+	@mkdir -p var
+	curl -fsSL "https://www.bundesbank.de$$(curl -fsSL '$(BUNDESBANK_PAGE)' | grep -oE '/resource/blob/[^"]*blz-aktuell-txt-data\.txt' | head -1)" -o var/blz-aktuell.txt
+	BUNDESBANK_FILE=var/blz-aktuell.txt $(PHPUNIT_BIN) -c . --group bundesbank-file
 
 .PHONY: coverage
 coverage: vendor

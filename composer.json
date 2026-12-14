@@ -10,6 +10,7 @@
 		"email" : "mail@janschaedlich.de",
 		"homepage" : "https://www.linkedin.com/in/janschaedlich"
 	}],
+	"bin": ["bin/bank-data-generate"],
 	"autoload": {
 		"psr-4": { "BankAccount\\Validation\\": "src" }
 	},
