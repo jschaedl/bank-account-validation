@@ -1,6 +1,6 @@
 # Plan: bank-account-validation
 
-Status: 14 Dec 2026. Milestone M0 in progress.
+Status: 14 Dec 2026. M0 done, M1 in progress.
 
 ## Goal and scope
 
@@ -26,6 +26,10 @@ later.
 - Bank code file (Bankleitzahlendatei), published quarterly as TXT, CSV and XML,
   <https://www.bundesbank.de/de/aufgaben/unbarer-zahlungsverkehr/serviceangebot/bankleitzahlen/download-bankleitzahlen-602592>.
   Development uses the public download. The current file is valid from 7 Dec 2026 to 7 Mar 2027.
+  The public TXT file is the "BLZ" variant (168 characters per line) without IBAN rules; the "BLZ2" variant with IBAN
+  rules (174 characters) is needed for M7.
+  The public TXT file is the "BLZ" variant (168 characters per line) without IBAN rules; the "BLZ2" variant with IBAN
+  rules (174 characters) is needed for M7.
 
 ## Clean-room rule
 

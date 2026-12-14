@@ -1,0 +1,98 @@
+#!/usr/bin/env php
+<?php
+
+/*
+ * This file is part of the bank-account-validation library.
+ *
+ * (c) Jan Schädlich <mail@janschaedlich.de>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
+/*
+ * Converts a Deutsche Bundesbank bank code file (TXT, BLZ or BLZ2 variant) into a PHP file for the PhpBankDataLoader.
+ *
+ * Usage: bank-data-generate [--valid-from=YYYY-MM-DD] [--valid-until=YYYY-MM-DD] path/to/blz.txt > bank_data.php
+ *
+ * If --valid-from is not given, it is taken from file names like "BLZ2_2026120700001FMARKDEFF.TXT".
+ * Errors are written to STDERR and the script exits with status 1.
+ */
+
+use BankAccount\Validation\Exception\ParseException;
+use BankAccount\Validation\Parser\BundesbankFileParser;
+
+$autoloaders = [
+    $_composer_autoload_path ?? null,           // installed as a Composer binary
+    __DIR__.'/../vendor/autoload.php',          // this repository
+    __DIR__.'/../../../autoload.php',           // installed as a dependency, called directly
+];
+
+foreach ($autoloaders as $autoloader) {
+    if (is_string($autoloader) && is_file($autoloader)) {
+        require_once $autoloader;
+        break;
+    }
+}
+
+function fail(string $message): never
+{
+    fwrite(STDERR, $message.PHP_EOL);
+    exit(1);
+}
+
+function parseDate(string $option, string $value): DateTimeImmutable
+{
+    $date = DateTimeImmutable::createFromFormat('!Y-m-d', $value);
+
+    if (false === $date || $date->format('Y-m-d') !== $value) {
+        fail(sprintf('%s must be a date in the format YYYY-MM-DD, got "%s".', $option, $value));
+    }
+
+    return $date;
+}
+
+$usage = 'Usage: bank-data-generate [--valid-from=YYYY-MM-DD] [--valid-until=YYYY-MM-DD] path/to/blz.txt > bank_data.php';
+$filename = null;
+$validFrom = null;
+$validUntil = null;
+
+$arguments = [];
+
+foreach ((array) ($_SERVER['argv'] ?? []) as $argument) {
+    if (is_string($argument)) {
+        $arguments[] = $argument;
+    }
+}
+
+foreach (array_slice($arguments, 1) as $argument) {
+    if (str_starts_with($argument, '--valid-from=')) {
+        $validFrom = parseDate('--valid-from', substr($argument, 13));
+    } elseif (str_starts_with($argument, '--valid-until=')) {
+        $validUntil = parseDate('--valid-until', substr($argument, 14));
+    } elseif (str_starts_with($argument, '--') || null !== $filename) {
+        fail($usage);
+    } else {
+        $filename = $argument;
+    }
+}
+
+if (null === $filename) {
+    fail($usage);
+}
+
+$validFrom ??= BundesbankFileParser::validFromFileName($filename);
+
+if (null !== $validFrom && null !== $validUntil && $validUntil <= $validFrom) {
+    fail('--valid-until must be after --valid-from.');
+}
+
+try {
+    $data = (new BundesbankFileParser())->parseFile($filename, $validFrom, $validUntil);
+} catch (ParseException $exception) {
+    fail(sprintf('Could not parse "%s": %s', $filename, $exception->getMessage()));
+}
+
+echo '<?php'.PHP_EOL.PHP_EOL;
+echo sprintf('// Generated from %s by bin/bank-data-generate. Do not edit.', basename($filename)).PHP_EOL.PHP_EOL;
+echo 'return '.var_export($data->toArray(), true).';'.PHP_EOL;
