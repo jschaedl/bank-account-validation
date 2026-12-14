@@ -50,6 +50,7 @@ final class Modulus11 implements CheckDigitMethod
             RemainderOne::CheckDigitZero => CheckResult::fromBool(0 === $actual),
             RemainderOne::Invalid => CheckResult::Invalid,
             RemainderOne::CheckDigitNine => CheckResult::fromBool(9 === $actual),
+            RemainderOne::CheckDigitOne => CheckResult::fromBool(1 === $actual),
             RemainderOne::RepeatedDigitOrCheckDigitZero => CheckResult::fromBool(0 === $actual || $accountNumber->digit($this->checkDigitPosition - 1) === $actual),
         };
     }

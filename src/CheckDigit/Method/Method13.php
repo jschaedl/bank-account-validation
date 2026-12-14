@@ -21,7 +21,7 @@ use BankAccount\Validation\CheckDigit\ProductTransform;
 /**
  * Method 13: like method 00 on the six-digit base number in positions 2 to 7, check digit in position 8. Positions 9
  * and 10 are a sub-account number that is sometimes left out when it is "00", so a failed check is repeated with the
- * account number shifted two positions to the left.
+ * account number shifted two positions to the left, if positions 1 and 2 are 0.
  */
 final class Method13 implements CheckDigitMethod
 {
@@ -36,7 +36,8 @@ final class Method13 implements CheckDigitMethod
     {
         $result = $this->modulus10->check($accountNumber, $bankCode);
 
-        if (CheckResult::Invalid === $result) {
+        // Only an account number with zeros in positions 1 and 2 can be one with the sub-account number left out.
+        if (CheckResult::Invalid === $result && '00' === $accountNumber->digits(1, 2)) {
             return $this->modulus10->check($accountNumber->shiftedLeft(2), $bankCode);
         }
 
