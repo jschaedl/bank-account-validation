@@ -1,0 +1,30 @@
+{
+	"name" : "jschaedl/bank-account-validation",
+	"license" : "MIT",
+	"type" : "library",
+	"description" : "Validate German bank account numbers with the Deutsche Bundesbank check-digit methods and look up bank data by bank code.",
+	"keywords" : ["bank account", "kontonummer", "bankleitzahl", "blz", "pruefziffer", "validation", "bundesbank"],
+	"homepage" : "https://github.com/jschaedl/bank-account-validation",
+	"authors" : [{
+		"name" : "Jan Schaedlich",
+		"email" : "mail@janschaedlich.de",
+		"homepage" : "https://www.linkedin.com/in/janschaedlich"
+	}],
+	"autoload": {
+		"psr-4": { "BankAccount\\Validation\\": "src" }
+	},
+	"autoload-dev": {
+		"psr-4": { "BankAccount\\Validation\\Tests\\": "tests" }
+	},
+	"extra": {
+		"branch-alias": {
+			"dev-1.x": "1.x-dev"
+		}
+	},
+	"require" : {
+		"php" : "~8.2.0 || ~8.3.0 || ~8.4.0 || ~8.5.0 || ~8.6.0"
+	},
+	"require-dev": {
+		"phpunit/phpunit": "^11.5"
+	}
+}
