@@ -35,18 +35,9 @@ final class Exempt implements CheckDigitMethod
      */
     public static function ranges(array $ranges, CheckDigitMethod $method): self
     {
-        return new self(
-            static function (AccountNumber $accountNumber) use ($ranges): bool {
-                foreach ($ranges as [$from, $to]) {
-                    if ($accountNumber->toInt() >= $from && $accountNumber->toInt() <= $to) {
-                        return true;
-                    }
-                }
+        $exempt = new Ranges($ranges);
 
-                return false;
-            },
-            $method,
-        );
+        return new self(static fn (AccountNumber $accountNumber): bool => $exempt->contains($accountNumber), $method);
     }
 
     public function check(AccountNumber $accountNumber, BankCode $bankCode): CheckResult

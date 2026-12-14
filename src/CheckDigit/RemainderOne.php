@@ -25,6 +25,9 @@ enum RemainderOne
     /** The check digit is 9 (method 11). */
     case CheckDigitNine;
 
+    /** The tens digit of 10 is the check digit, i.e. 1 (method 71). */
+    case CheckDigitOne;
+
     /**
      * The account number is correct if positions 9 and 10 hold the same digit (method 16). Otherwise the check digit
      * is 0, as in method 06 which method 16 refers to.
