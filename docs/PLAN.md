@@ -1,6 +1,6 @@
 # Plan: bank-account-validation
 
-Status: 14 Dec 2026. M0 and M1 done, M2 in progress (67 of 89 methods in use supported, 98.5% of bank codes).
+Status: 14 Dec 2026. M0, M1 and M2 done (all 89 methods in use supported, 97 methods in total). M3 next.
 
 ## Goal and scope
 
