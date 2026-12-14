@@ -47,9 +47,9 @@ final class BundesbankFileParserTest extends TestCase
         self::assertNotNull($bank);
         self::assertSame('00', $bank->checkDigitMethod);
         self::assertSame('000000', $bank->ibanRule);
-        self::assertSame('Testbank Nord', $bank->name());
-        self::assertSame('TESTDEBBXXX', $bank->bic());
-        self::assertFalse($bank->isMarkedForDeletion());
+        self::assertSame('Testbank Nord', $bank->mainOffice->name);
+        self::assertSame('TESTDEBBXXX', $bank->mainOffice->bic);
+        self::assertFalse($bank->mainOffice->markedForDeletion);
 
         $main = $bank->mainOffice;
         self::assertSame('Testbank Berlin', $main->shortName);
@@ -72,19 +72,19 @@ final class BundesbankFileParserTest extends TestCase
 
         $munich = $data->find(BankCode::fromString('45060000'));
         self::assertNotNull($munich);
-        self::assertSame('Prüfbank Süd', $munich->name());
+        self::assertSame('Prüfbank Süd', $munich->mainOffice->name);
         self::assertSame('E4', $munich->checkDigitMethod);
         self::assertSame('004201', $munich->ibanRule);
         self::assertSame(ChangeIndicator::Modified, $munich->mainOffice->changeIndicator);
 
         $old = $data->find(BankCode::fromString('70080000'));
         self::assertNotNull($old);
-        self::assertSame('ALTBDEKK', $old->bic(), '8 character BICs are kept as they are');
-        self::assertTrue($old->isMarkedForDeletion());
+        self::assertSame('ALTBDEKK', $old->mainOffice->bic, '8 character BICs are kept as they are');
+        self::assertTrue($old->mainOffice->markedForDeletion);
 
         $clearing = $data->find(BankCode::fromString('80090000'));
         self::assertNotNull($clearing);
-        self::assertNull($clearing->bic());
+        self::assertNull($clearing->mainOffice->bic);
         self::assertSame('04109', $clearing->mainOffice->postalCode);
         self::assertSame(ChangeIndicator::Added, $clearing->mainOffice->changeIndicator);
     }

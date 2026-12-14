@@ -33,12 +33,16 @@ $directory = new BankDirectory(new PhpBankDataLoader('var/bank_data.php'));
 
 $bank = $directory->get('100 100 10');     // throws UnknownBankCodeException if the bank code does not exist
 
-$bank->name();                             // "Postbank Ndl der Deutsche Bank"
-$bank->bic();                              // "PBNKDEFFXXX"
+$bank->bankCode->value;                    // "10010010"
 $bank->checkDigitMethod;                   // "24"
-$bank->isMarkedForDeletion();              // false
+$bank->ibanRule;                           // null for "BLZ" files, e.g. "000000" for "BLZ2" files
+
+$bank->mainOffice->name;                   // "Postbank Ndl der Deutsche Bank"
+$bank->mainOffice->bic;                    // "PBNKDEFFXXX"
 $bank->mainOffice->city;                   // "Berlin"
-$bank->branches;                           // list of Office objects
+$bank->mainOffice->markedForDeletion;      // false
+$bank->mainOffice->successorBankCode;      // null, or the BankCode to use once this one is deleted
+$bank->branches;                           // list of Office objects with the same fields
 
 $directory->find('99999999');              // null
 $directory->has('10010010');               // true

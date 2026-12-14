@@ -42,21 +42,6 @@ final class Bank
     ) {
     }
 
-    public function name(): string
-    {
-        return $this->mainOffice->name;
-    }
-
-    public function bic(): ?string
-    {
-        return $this->mainOffice->bic;
-    }
-
-    public function isMarkedForDeletion(): bool
-    {
-        return $this->mainOffice->markedForDeletion;
-    }
-
     /**
      * @return BankRecordData
      */
