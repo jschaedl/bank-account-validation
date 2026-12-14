@@ -12,6 +12,7 @@
 namespace BankAccount\Validation\Tests;
 
 use BankAccount\Validation\BankData;
+use BankAccount\Validation\CheckDigit\CheckDigitMethods;
 use BankAccount\Validation\Parser\BundesbankFileParser;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\Group;
@@ -80,6 +81,30 @@ final class BundesbankFileTest extends TestCase
                 self::assertTrue(mb_check_encoding($office->name.$office->shortName.$office->city, 'UTF-8'), $bank->bankCode->value);
             }
         }
+    }
+
+    public function test_every_check_digit_method_in_use_is_supported(): void
+    {
+        $unsupported = [];
+
+        foreach (self::data()->all() as $bank) {
+            if (!\in_array($bank->checkDigitMethod, CheckDigitMethods::supportedCodes(), true)) {
+                $unsupported[$bank->checkDigitMethod] = ($unsupported[$bank->checkDigitMethod] ?? 0) + 1;
+            }
+        }
+
+        ksort($unsupported);
+
+        // Until milestone M2 is complete, report the missing methods instead of failing.
+        if ([] !== $unsupported) {
+            self::markTestIncomplete(sprintf(
+                '%d methods in use are not supported yet (method: bank codes): %s',
+                \count($unsupported),
+                implode(', ', array_map(static fn (string $code, int $count): string => "{$code}: {$count}", array_keys($unsupported), $unsupported)),
+            ));
+        }
+
+        $this->addToAssertionCount(1);
     }
 
     private static function data(): BankData
