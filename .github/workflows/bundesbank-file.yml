@@ -10,6 +10,7 @@ on:
   workflow_dispatch:
 
 permissions:
+  actions: write
   contents: write
   pull-requests: write
 
@@ -20,6 +21,15 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      # GitHub disables scheduled workflows in public repositories after 60 days without repository activity, and
+      # there are often more than 60 days between two Bundesbank files. Enabling the (already enabled) workflow through
+      # the API keeps the schedule active; this is what the keepalive-workflow action does in its API mode. GitHub does
+      # not document that this resets the inactivity timer, so GitHub's email before disabling remains the fallback.
+      - name: "Keep the schedule active"
+        run: gh api --method PUT "repos/${{ github.repository }}/actions/workflows/bundesbank-file.yml/enable"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
       - name: "Checkout"
         uses: actions/checkout@v7
 
