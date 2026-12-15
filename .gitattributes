@@ -11,6 +11,7 @@
 /Makefile export-ignore
 /phpstan.neon export-ignore
 /phpunit.xml.dist export-ignore
+/RELEASE.md export-ignore
 
 # Bundesbank files use ISO 8859-1 and CRLF line endings; keep the fixtures byte for byte.
 /tests/Fixtures/*.TXT -text
