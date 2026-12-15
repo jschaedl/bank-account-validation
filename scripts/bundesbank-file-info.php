@@ -111,8 +111,13 @@ function readSummary(string $file): array
         throw new RuntimeException(\sprintf('"%s" is not a summary.', $file));
     }
 
-    /* @var array<string, mixed> $summary */
-    return $summary;
+    $result = [];
+
+    foreach ($summary as $key => $value) {
+        $result[(string) $key] = $value;
+    }
+
+    return $result;
 }
 
 /**
