@@ -1,8 +1,8 @@
 # Plan: bank-account-validation
 
-Status: 14 Dec 2026. M0 to M4 done: all 144 methods of the Bundesbank document are implemented and compared with Bav
-(see [bav-comparison.md](bav-comparison.md)). M5 in progress: README, CHANGELOG and release workflow are
-ready; 1.0.0 is tagged once the questions to the Bundesbank are answered or a deadline has passed.
+Status: 15 Dec 2026. M0 to M5 done: all 144 methods of the Bundesbank document are implemented and compared with Bav
+(see [bav-comparison.md](bav-comparison.md)), and 1.0.0 is released. The questions to the Bundesbank are still open;
+their answers may lead to changes in a 1.0.x release.
 M6 is set up: the "Bundesbank file" workflow checks the public download page daily and opens a pull request when the
 file changes. The public page only offers the currently valid file, so the first update is expected on 7 Mar 2027, when
 the next file takes effect. Until the data is bundled, the pull request only updates the summary in
@@ -66,16 +66,16 @@ Follows the conventions of `iban-validation`:
 
 ## Milestones
 
-| #  | Content | Done when |
-|----|---------|-----------|
-| M0 | Repository skeleton: PHP 8.2–8.6, phive tools (PHPStan, PHP-CS-Fixer, PHPUnit 11), CI matrix, Makefile, `.gitattributes`, README, this plan | CI green |
-| M1 | Bank data: parser for the fixed-width BLZ/BLZ2 format, generator, loader, lookup API | All rows of the 7 Dec 2026 file load; field-format checks pass |
-| M2 | Base algorithms and the 89 methods currently in use, most-used first (00, 88, 63, 06, 09, 32 …) | Each method passes the Bundesbank test account numbers |
-| M3 | All remaining methods, including E2 and the unused methods changed since 2014 (45, 66, 87, 90) | Every method in the Bundesbank document is covered |
-| M4 | Black-box comparison with Bav using generated account numbers for every bank code | Every difference is explained by a method changed since 2014 |
-| M5 | Documentation, CHANGELOG, release 1.0.0 | Published on Packagist |
-| M6 | Quarterly update automation: a GitHub Action checks the Bundesbank page for a new file and opens a PR with the file summary (and regenerated data once bundled) | First real update arrives as a PR (next file takes effect 7 Mar 2027) |
-| M7 | IBAN generation using the IBAN rules from the BLZ2 file (1.x) | Rules implemented as described in the Bundesbank IBAN rules document |
+| #  | Content | Done when | Status |
+|----|---------|-----------|--------|
+| M0 | Repository skeleton: PHP 8.2–8.6, phive tools (PHPStan, PHP-CS-Fixer, PHPUnit 11), CI matrix, Makefile, `.gitattributes`, README, this plan | CI green | ✅ Done (#1) |
+| M1 | Bank data: parser for the fixed-width BLZ/BLZ2 format, generator, loader, lookup API | All rows of the 7 Dec 2026 file load; field-format checks pass | ✅ Done (#2, #3) |
+| M2 | Base algorithms and the 89 methods currently in use, most-used first (00, 88, 63, 06, 09, 32 …) | Each method passes the Bundesbank test account numbers | ✅ Done (#4, #5, #6) |
+| M3 | All remaining methods, including E2 and the unused methods changed since 2014 (45, 66, 87, 90) | Every method in the Bundesbank document is covered | ✅ Done (#8) |
+| M4 | Black-box comparison with Bav using generated account numbers for every bank code | Every difference is explained by a method changed since 2014 | ✅ Done (#7, #8) |
+| M5 | Documentation, CHANGELOG, release 1.0.0 | Published on Packagist | ✅ Done (#9, #11), 1.0.0 released on 15 Dec 2026 |
+| M6 | Quarterly update automation: a GitHub Action checks the Bundesbank page for a new file and opens a PR with the file summary (and regenerated data once bundled) | First real update arrives as a PR (next file takes effect 7 Mar 2027) | 🚧 Workflow running daily (#10); waiting for the first PR |
+| M7 | IBAN generation using the IBAN rules from the BLZ2 file (1.x) | Rules implemented as described in the Bundesbank IBAN rules document | Open |
 
 Rough estimate at 8–12 hours per week: M0–M1 one to two weeks, M2–M4 four to six weeks, M5–M6 one week. M7 follows
 separately.
