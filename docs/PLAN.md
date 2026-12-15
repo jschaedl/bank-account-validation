@@ -1,7 +1,8 @@
 # Plan: bank-account-validation
 
 Status: 14 Dec 2026. M0 to M4 done: all 144 methods of the Bundesbank document are implemented and compared with Bav
-(see [bav-comparison.md](bav-comparison.md)). M5 next.
+(see [bav-comparison.md](bav-comparison.md)). M5 in progress: README, CHANGELOG and release workflow are
+ready; 1.0.0 is tagged once the questions to the Bundesbank are answered or a deadline has passed.
 
 M4 was done before M3: the comparison with Bav checks the methods real bank codes use first.
 
