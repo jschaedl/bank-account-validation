@@ -1,0 +1,100 @@
+name: "Bundesbank file"
+
+# Checks the public Bundesbank download page every day. When the current bank code file changes (usually on the day a
+# new quarterly file takes effect), the summary in .github/bundesbank-file.json is updated in a pull request that lists
+# the changes and the result of the tests with the new file.
+
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: write
+  pull-requests: write
+
+jobs:
+  update:
+    name: "Check for a new Bundesbank file"
+
+    runs-on: ubuntu-latest
+
+    steps:
+      # GitHub disables scheduled workflows in public repositories after 60 days without repository activity, and
+      # there are often more than 60 days between two Bundesbank files. Enabling the (already enabled) workflow through
+      # the API keeps the schedule active; this is what the keepalive-workflow action does in its API mode. GitHub does
+      # not document that this resets the inactivity timer, so GitHub's email before disabling remains the fallback.
+      - name: "Keep the schedule active"
+        run: gh api --method PUT "repos/${{ github.repository }}/actions/workflows/bundesbank-file.yml/enable"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: "Checkout"
+        uses: actions/checkout@v7
+
+      - name: "Setup PHP"
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: 8.5
+          coverage: none
+          tools: phive
+
+      - name: "Install tools with phive"
+        run: make tools
+        env:
+          GITHUB_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: "Install dependencies with composer"
+        run: composer install --no-interaction --no-progress --optimize-autoloader
+
+      - name: "Download the current Bundesbank file and summarize it"
+        run: |
+          mkdir -p var
+          cp .github/bundesbank-file.json var/bundesbank-file-previous.json
+          make bundesbank-update
+
+      - name: "Check whether the file changed"
+        id: changed
+        run: |
+          if git diff --quiet -- .github/bundesbank-file.json; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "valid-from=$(jq -r .validFrom .github/bundesbank-file.json)" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: "Run the tests with the new file"
+        id: tests
+        if: steps.changed.outputs.changed == 'true'
+        continue-on-error: true
+        run: BUNDESBANK_FILE=var/blz-aktuell.txt ./tools/phpunit -c . --group bundesbank-file
+
+      - name: "Describe the changes"
+        if: steps.changed.outputs.changed == 'true'
+        run: |
+          {
+            php scripts/bundesbank-file-info.php compare var/bundesbank-file-previous.json .github/bundesbank-file.json
+            echo
+            if [ "${{ steps.tests.outcome }}" = "success" ]; then
+              echo "The tests with the new file pass."
+            else
+              echo "**The tests with the new file fail**, see ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}."
+            fi
+            echo
+            echo "Opened by the \"Bundesbank file\" workflow. Pull requests opened by GitHub Actions do not start the CI workflow; the tests above ran in the workflow itself."
+          } > var/pull-request-body.md
+
+      - name: "Open or update the pull request"
+        if: steps.changed.outputs.changed == 'true'
+        uses: peter-evans/create-pull-request@v8
+        with:
+          base: 1.x
+          branch: bundesbank-file-update
+          add-paths: .github/bundesbank-file.json
+          sign-commits: true
+          commit-message: "Update to the Bundesbank file valid from ${{ steps.changed.outputs.valid-from }}"
+          title: "Update to the Bundesbank file valid from ${{ steps.changed.outputs.valid-from }}"
+          body-path: var/pull-request-body.md
+          labels: bundesbank-update
+          delete-branch: true
