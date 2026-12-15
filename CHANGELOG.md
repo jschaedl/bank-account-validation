@@ -1,8 +1,8 @@
 # CHANGELOG
 
-## Version 1.0.0
+## [Version 1.0.0](https://github.com/jschaedl/bank-account-validation/releases/tag/v1.0.0)
 
-Not yet released
+Released on December 15th 2026
 
 The first release.
 
