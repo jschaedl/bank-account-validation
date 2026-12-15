@@ -30,7 +30,9 @@ tests: tools vendor
 bundesbank-download:
 	@mkdir -p var
 	curl -fsSL '$(BUNDESBANK_PAGE)' -o var/bundesbank-page.html
-	curl -fsSL "https://www.bundesbank.de$$(grep -oE '/resource/blob/[^"]*blz-aktuell-txt-data\.txt' var/bundesbank-page.html | head -1)" -o var/blz-aktuell.txt
+	url=$$(grep -oE '/resource/blob/[^"]*blz-aktuell-txt-data\.txt' var/bundesbank-page.html | head -1); \
+	if [ -z "$$url" ]; then echo "The link to the bank code file was not found on $(BUNDESBANK_PAGE)." >&2; exit 1; fi; \
+	curl -fsSL "https://www.bundesbank.de$$url" -o var/blz-aktuell.txt
 
 .PHONY: tests-bundesbank
 tests-bundesbank: vendor bundesbank-download
