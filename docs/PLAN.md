@@ -3,6 +3,10 @@
 Status: 14 Dec 2026. M0 to M4 done: all 144 methods of the Bundesbank document are implemented and compared with Bav
 (see [bav-comparison.md](bav-comparison.md)). M5 in progress: README, CHANGELOG and release workflow are
 ready; 1.0.0 is tagged once the questions to the Bundesbank are answered or a deadline has passed.
+M6 is set up: the "Bundesbank file" workflow checks the public download page daily and opens a pull request when the
+file changes. The public page only offers the currently valid file, so the first update is expected on 7 Mar 2027, when
+the next file takes effect. Until the data is bundled, the pull request only updates the summary in
+`.github/bundesbank-file.json`; once the Bundesbank allows redistribution, it also carries the regenerated data.
 
 M4 was done before M3: the comparison with Bav checks the methods real bank codes use first.
 
@@ -70,7 +74,7 @@ Follows the conventions of `iban-validation`:
 | M3 | All remaining methods, including E2 and the unused methods changed since 2014 (45, 66, 87, 90) | Every method in the Bundesbank document is covered |
 | M4 | Black-box comparison with Bav using generated account numbers for every bank code | Every difference is explained by a method changed since 2014 |
 | M5 | Documentation, CHANGELOG, release 1.0.0 | Published on Packagist |
-| M6 | Quarterly update automation: a GitHub Action checks the Bundesbank page for a new file and opens a PR with regenerated data | First real update arrives as a PR (next file expected Feb 2027) |
+| M6 | Quarterly update automation: a GitHub Action checks the Bundesbank page for a new file and opens a PR with the file summary (and regenerated data once bundled) | First real update arrives as a PR (next file takes effect 7 Mar 2027) |
 | M7 | IBAN generation using the IBAN rules from the BLZ2 file (1.x) | Rules implemented as described in the Bundesbank IBAN rules document |
 
 Rough estimate at 8–12 hours per week: M0–M1 one to two weeks, M2–M4 four to six weeks, M5–M6 one week. M7 follows

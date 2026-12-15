@@ -2,5 +2,6 @@ parameters:
     paths:
         - src
         - bin/bank-data-generate
+        - scripts
     level:
         max

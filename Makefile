@@ -26,11 +26,22 @@ vendor: composer.json $(wildcard composer.lock)
 tests: tools vendor
 	$(PHPUNIT_BIN) -c .
 
-.PHONY: tests-bundesbank
-tests-bundesbank: vendor
+.PHONY: bundesbank-download
+bundesbank-download:
 	@mkdir -p var
-	curl -fsSL "https://www.bundesbank.de$$(curl -fsSL '$(BUNDESBANK_PAGE)' | grep -oE '/resource/blob/[^"]*blz-aktuell-txt-data\.txt' | head -1)" -o var/blz-aktuell.txt
+	curl -fsSL '$(BUNDESBANK_PAGE)' -o var/bundesbank-page.html
+	curl -fsSL "https://www.bundesbank.de$$(grep -oE '/resource/blob/[^"]*blz-aktuell-txt-data\.txt' var/bundesbank-page.html | head -1)" -o var/blz-aktuell.txt
+
+.PHONY: tests-bundesbank
+tests-bundesbank: vendor bundesbank-download
 	BUNDESBANK_FILE=var/blz-aktuell.txt $(PHPUNIT_BIN) -c . --group bundesbank-file
+
+# Records a summary of the current public Bundesbank file in .github/bundesbank-file.json. The "Bundesbank file"
+# workflow runs this daily and opens a pull request when the summary changes.
+.PHONY: bundesbank-update
+bundesbank-update: vendor bundesbank-download
+	$(PHP_BIN) scripts/bundesbank-file-info.php summary var/bundesbank-page.html var/blz-aktuell.txt > var/bundesbank-file.json
+	cp var/bundesbank-file.json .github/bundesbank-file.json
 
 .PHONY: coverage
 coverage: vendor

@@ -57,9 +57,10 @@ $ vendor/bin/bank-data-generate --valid-until=2027-03-07 path/to/blz.txt > var/b
 `--valid-from` is read from Bundesbank file names like `BLZ2_2026120700001FMARKDEFF.TXT`; pass it explicitly for other
 file names. Both the "BLZ" variant and the "BLZ2" variant with IBAN rules are supported.
 
-The Bundesbank publishes a new file every quarter (valid from early March, June, September and December), usually a few
-weeks in advance. Regenerate the data for each new file: bank codes are added and deleted, and banks can change their
-check-digit method. The validity period is available as `$directory->data()->validFrom` and `validUntil` (`null` if
+The Bundesbank publishes a new file every quarter, valid from early March, June, September and December. The public
+download page offers the file that is currently valid; the next file is available three to four weeks in advance only on
+the Bundesbank's NExt platform, which requires registration. Regenerate the data for each new file: bank codes are added
+and deleted, and banks can change their check-digit method. The validity period is available as `$directory->data()->validFrom` and `validUntil` (`null` if
 unknown).
 
 ## Bank Account Validation
