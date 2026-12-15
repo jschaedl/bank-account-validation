@@ -96,4 +96,5 @@ jobs:
           commit-message: "Update to the Bundesbank file valid from ${{ steps.changed.outputs.valid-from }}"
           title: "Update to the Bundesbank file valid from ${{ steps.changed.outputs.valid-from }}"
           body-path: var/pull-request-body.md
+          labels: bundesbank-update
           delete-branch: true

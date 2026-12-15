@@ -132,6 +132,14 @@ function compare(array $old, array $new): string
     /** @var array<string, mixed> $changes */
     $changes = is_array($new['changes'] ?? null) ? $new['changes'] : [];
 
+    $oldMethods = $list($old['checkDigitMethods'] ?? null);
+    $newMethods = $list($new['checkDigitMethods'] ?? null);
+    $added = array_values(array_diff($newMethods, $oldMethods));
+    $removed = array_values(array_diff($oldMethods, $newMethods));
+    // E.g. " (+E5, −B1)", so that a method that is replaced by another one is visible even if the count stays the same.
+    $methodChanges = [...array_map(static fn (string $method): string => '+'.$method, $added), ...array_map(static fn (string $method): string => '−'.$method, $removed)];
+    $methodChanges = [] === $methodChanges ? '' : ' ('.implode(', ', $methodChanges).')';
+
     $lines = [
         \sprintf('The Bundesbank published a new bank code file, valid from %s to %s.', $text($new['validFrom'] ?? null), $text($new['validUntil'] ?? null)),
         '',
@@ -140,7 +148,7 @@ function compare(array $old, array $new): string
         \sprintf('| Valid from | %s | %s |', $text($old['validFrom'] ?? null), $text($new['validFrom'] ?? null)),
         \sprintf('| Records | %s | %s |', $number($old['records'] ?? null), $number($new['records'] ?? null)),
         \sprintf('| Bank codes | %s | %s |', $number($old['bankCodes'] ?? null), $number($new['bankCodes'] ?? null)),
-        \sprintf('| Check-digit methods in use | %s | %s |', \count($list($old['checkDigitMethods'] ?? null)), \count($list($new['checkDigitMethods'] ?? null))),
+        \sprintf('| Check-digit methods in use | %s | %s |', \count($oldMethods), \count($newMethods).$methodChanges),
         '',
         \sprintf(
             'Records in the new file by change indicator: %s added, %s marked for deletion, %s modified, %s unchanged.',
@@ -152,8 +160,6 @@ function compare(array $old, array $new): string
         '',
     ];
 
-    $added = array_values(array_diff($list($new['checkDigitMethods'] ?? null), $list($old['checkDigitMethods'] ?? null)));
-    $removed = array_values(array_diff($list($old['checkDigitMethods'] ?? null), $list($new['checkDigitMethods'] ?? null)));
     $unsupported = $list($new['unsupportedCheckDigitMethods'] ?? null);
 
     $lines[] = [] === $added ? 'No check-digit method is used for the first time.' : 'Check-digit methods used for the first time: '.implode(', ', $added).'.';
