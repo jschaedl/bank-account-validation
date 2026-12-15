@@ -16,7 +16,8 @@ use BankAccount\Validation\BankCode;
 
 /**
  * A modulus 11 method where the remainder itself is the check digit (e.g. method 31). A remainder of 10 cannot be a
- * check digit, so such account numbers are invalid.
+ * check digit, so such account numbers are invalid, unless $remainderTenRepeatedDigit is set (method 35): then they are
+ * valid if positions 9 and 10 hold the same digit.
  */
 final class Modulus11Remainder implements CheckDigitMethod
 {
@@ -28,6 +29,7 @@ final class Modulus11Remainder implements CheckDigitMethod
         private readonly int $from = 1,
         private readonly int $to = 9,
         private readonly int $checkDigitPosition = 10,
+        private readonly bool $remainderTenRepeatedDigit = false,
     ) {
     }
 
@@ -35,6 +37,12 @@ final class Modulus11Remainder implements CheckDigitMethod
     {
         $remainder = WeightedSum::calculate($accountNumber, $this->weights, $this->from, $this->to) % 11;
 
-        return CheckResult::fromBool(10 !== $remainder && $remainder === $accountNumber->digit($this->checkDigitPosition));
+        $actual = $accountNumber->digit($this->checkDigitPosition);
+
+        if (10 === $remainder) {
+            return CheckResult::fromBool($this->remainderTenRepeatedDigit && $accountNumber->digit($this->checkDigitPosition - 1) === $actual);
+        }
+
+        return CheckResult::fromBool($remainder === $actual);
     }
 }

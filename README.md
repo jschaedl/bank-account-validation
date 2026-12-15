@@ -67,8 +67,8 @@ $result->bank;                                     // the Bank, if the bank code
 ```
 
 Possible violations: `InvalidBankCode`, `UnknownBankCode`, `InvalidAccountNumber`, `InvalidCheckDigit` and
-`UnsupportedCheckDigitMethod`. The library implements every check-digit method used in the current Bundesbank file
-(97 methods in total); the last violation only occurs if a future Bundesbank file introduces a new method.
+`UnsupportedCheckDigitMethod`. The library implements all 144 check-digit methods of the Bundesbank document (00 to E4;
+code 12 is not assigned); the last violation only occurs if the Bundesbank introduces a new method.
 
 Some methods do not check certain account numbers, e.g. method 09 or the number ranges excluded by method 95. The
 Bundesbank says to treat them as correct, so they are valid, with `$result->checkResult` set to

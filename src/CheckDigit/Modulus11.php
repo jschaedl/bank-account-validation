@@ -34,12 +34,13 @@ final class Modulus11 implements CheckDigitMethod
         private readonly int $from = 1,
         private readonly int $to = 9,
         private readonly int $checkDigitPosition = 10,
+        private readonly ProductTransform $transform = ProductTransform::None,
     ) {
     }
 
     public function check(AccountNumber $accountNumber, BankCode $bankCode): CheckResult
     {
-        $remainder = WeightedSum::calculate($accountNumber, $this->weights, $this->from, $this->to) % 11;
+        $remainder = WeightedSum::calculate($accountNumber, $this->weights, $this->from, $this->to, $this->transform) % 11;
         $actual = $accountNumber->digit($this->checkDigitPosition);
 
         if (1 !== $remainder) {
@@ -52,6 +53,7 @@ final class Modulus11 implements CheckDigitMethod
             RemainderOne::CheckDigitNine => CheckResult::fromBool(9 === $actual),
             RemainderOne::CheckDigitOne => CheckResult::fromBool(1 === $actual),
             RemainderOne::RepeatedDigitOrCheckDigitZero => CheckResult::fromBool(0 === $actual || $accountNumber->digit($this->checkDigitPosition - 1) === $actual),
+            RemainderOne::RepeatedDigit => CheckResult::fromBool($accountNumber->digit($this->checkDigitPosition - 1) === $actual),
         };
     }
 }
